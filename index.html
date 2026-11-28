@@ -173,7 +173,7 @@
 <header class="top">
   <div class="header-top-row">
     <img class="app-logo" id="appLogo" alt="Cheesequeria">
-    <h1><span class="dot"></span> Cheesequeria — Stock Final <span class="store-badge" id="storeBadge"></span> <span style="font-size:11px;font-weight:700;opacity:.85;">v30 · informe completo</span></h1>
+    <h1><span class="dot"></span> Cheesequeria — Stock Final <span class="store-badge" id="storeBadge"></span> <span style="font-size:11px;font-weight:700;opacity:.85;">v31 · informe completo</span></h1>
   </div>
   <div class="meta-grid">
     <div class="meta-field" id="localField"><label>Local</label>
@@ -243,11 +243,11 @@
       <div class="rows" id="stockTartaMini"></div>
     </div>
     <div class="card" style="background:#FFF3E0;">
-      <h2>Panetones grandes</h2>
+      <h2>Panettones grandes</h2>
       <div class="rows" id="stockPaneton"></div>
     </div>
     <div class="card" style="background:#FFF3E0;">
-      <h2>Panetones medianos</h2>
+      <h2>Panettones medianos</h2>
       <div class="rows" id="stockPanetonP"></div>
     </div>
     <div class="card" style="background:#FDEBEB;">
@@ -1312,7 +1312,7 @@ const FRQ=(function(){
 
 // ---------- Informe del día: lo envía cada local por mail ----------
 const INF=(function(){
-  const SEC={porcion:'Porciones',tarrina:'Tarrinas',cookie:'Cookies',tartaPeq:'Tarta Pequeña',tartaMini:'Tarta Mini',paneton:'Panetones grandes',panetonP:'Panetones medianos',roscon:'Roscones',rosconP:'Roscones pequeños',bebida:'Bebidas',otros:'Otros'};
+  const SEC={porcion:'Porciones',tarrina:'Tarrinas',cookie:'Cookies',tartaPeq:'Tarta Pequeña',tartaMini:'Tarta Mini',paneton:'Panettones grandes',panetonP:'Panettones medianos',roscon:'Roscones',rosconP:'Roscones pequeños',bebida:'Bebidas',otros:'Otros'};
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const fb=f=>{ const a=String(f).split('-'); return a[2]+'/'+a[1]+'/'+a[0]; };
   const SUCS=[]; let stocks=[], datos=[], glov=[], shaImg={}; const OVR={};
@@ -2045,7 +2045,7 @@ function renderResult(){
   section('COOKIES','cookie', COOKIES, true);
   section('TARTA LUXURY PEQUEÑA','tartaPeq', TARTA_PEQ, true);
   section('TARTA LUXURY MINI','tartaMini', TARTA_MINI, true);
-  section('PANETONES GRANDES','paneton', PANETON, true); section('PANETONES MEDIANOS','panetonP', PANETON, true); section('ROSCONES','roscon', ROSCON, true); section('ROSCONES PEQUEÑOS','rosconP', ROSCON, true);
+  section('PANETTONES GRANDES','paneton', PANETON, true); section('PANETTONES MEDIANOS','panetonP', PANETON, true); section('ROSCONES','roscon', ROSCON, true); section('ROSCONES PEQUEÑOS','rosconP', ROSCON, true);
 
   box.innerHTML = html;
 }
@@ -2077,7 +2077,7 @@ function copiarResumen(){
   sec('COOKIES','cookie',COOKIES);
   sec('TARTA LUXURY PEQUEÑA','tartaPeq',TARTA_PEQ);
   sec('TARTA LUXURY MINI','tartaMini',TARTA_MINI);
-  sec('PANETONES GRANDES','paneton',PANETON); sec('PANETONES MEDIANOS','panetonP',PANETON); sec('ROSCONES','roscon',ROSCON); sec('ROSCONES PEQUEÑOS','rosconP',ROSCON);
+  sec('PANETTONES GRANDES','paneton',PANETON); sec('PANETTONES MEDIANOS','panetonP',PANETON); sec('ROSCONES','roscon',ROSCON); sec('ROSCONES PEQUEÑOS','rosconP',ROSCON);
 
   navigator.clipboard.writeText(txt).then(()=>{
     alert('Resumen copiado. Pegalo donde quieras (WhatsApp, notas, etc.)');
@@ -2481,7 +2481,7 @@ function descargarFicha(){
   y = box(y, 'TARTA LUXURY MINI', 'tartaMini', tmModels, tmLac);
   // panetones y roscones: van abajo de la columna izquierda (que queda libre)
   let yl = leftBottom + 40;
-  [['PANETONES GRANDES','paneton',PANETON],['PANETONES MEDIANOS','panetonP',PANETON],['ROSCONES','roscon',ROSCON],['ROSCONES PEQUEÑOS','rosconP',ROSCON]].forEach(([t,b,lst])=>{
+  [['PANETTONES GRANDES','paneton',PANETON],['PANETTONES MEDIANOS','panetonP',PANETON],['ROSCONES','roscon',ROSCON],['ROSCONES PEQUEÑOS','rosconP',ROSCON]].forEach(([t,b,lst])=>{
     ctx.save(); ctx.translate(LX0-RX0, 0);
     yl = smallTable(yl, t, b, lst.map(f=>({name:f, ...(data[b][f]||{orig:0,sold:0,final:0})})));
     ctx.restore();
@@ -2534,8 +2534,8 @@ const MERMA_SECCIONES = {
   cookie:{titulo:'Cookies', unidad:'cookies'},
   tartaPeq:{titulo:'Tarta Luxury Pequeña', unidad:'tartas'},
   tartaMini:{titulo:'Tarta Luxury Mini', unidad:'tartas'},
-  paneton:{titulo:'Panetones grandes', unidad:'panetones'},
-  panetonP:{titulo:'Panetones medianos', unidad:'panetones'},
+  paneton:{titulo:'Panettones grandes', unidad:'panettones'},
+  panetonP:{titulo:'Panettones medianos', unidad:'panettones'},
   roscon:{titulo:'Roscones', unidad:'roscones'},
   rosconP:{titulo:'Roscones pequeños', unidad:'roscones'},
   bebida:{titulo:'Bebidas', unidad:'bebidas'},
