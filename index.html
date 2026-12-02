@@ -173,7 +173,7 @@
 <header class="top">
   <div class="header-top-row">
     <img class="app-logo" id="appLogo" alt="Cheesequeria">
-    <h1><span class="dot"></span> Cheesequeria — Stock Final <span class="store-badge" id="storeBadge"></span> <span style="font-size:11px;font-weight:700;opacity:.85;">v33 · informe completo</span></h1>
+    <h1><span class="dot"></span> Cheesequeria — Stock Final <span class="store-badge" id="storeBadge"></span> <span style="font-size:11px;font-weight:700;opacity:.85;">v34 · informe completo</span></h1>
   </div>
   <div class="meta-grid">
     <div class="meta-field" id="localField"><label>Local</label>
@@ -303,7 +303,7 @@
       <p class="hint">Cada vez que anotás una merma (botón rojo en cada sección del Stock) queda guardada con su fecha. Acá armás el informe del mes para reclamarlo a la franquicia.</p>
       <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
         <label style="font-weight:700;">Mes:</label>
-        <input type="month" id="mmMes" style="flex:1;padding:10px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;">
+        <select id="mmMes" style="flex:1;padding:10px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;"></select>
       </div>
       <div style="margin-bottom:8px;"><select id="mmTipo" style="width:100%;padding:10px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;"><option value="todos">Merma y Super Popi</option><option value="merma">Solo merma</option><option value="compra">Solo compras</option><option value="popi">Solo Super Popi</option></select></div>
       <div id="mmInforme"></div>
@@ -2866,6 +2866,8 @@ function regCodigo(){
 
 (function initMerma(){
   const mes = document.getElementById('mmMes');
+  { const MN=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']; const h=hoyISO(); let y=+h.slice(0,4), m=+h.slice(5,7);
+    for(let i=0;i<18;i++){ const o=document.createElement('option'); o.value=y+'-'+String(m).padStart(2,'0'); o.textContent=MN[m-1]+' '+y+' (mes completo)'; mes.appendChild(o); m--; if(m<1){ m=12; y--; } } }
   mes.value = hoyISO().slice(0,7);
   mes.addEventListener('change', mermaRender);
   document.getElementById('mmTipo').addEventListener('change', mermaRender);
