@@ -173,7 +173,7 @@
 <header class="top">
   <div class="header-top-row">
     <img class="app-logo" id="appLogo" alt="Cheesequeria">
-    <h1><span class="dot"></span> Cheesequeria — Stock Final <span class="store-badge" id="storeBadge"></span> <span style="font-size:11px;font-weight:700;opacity:.85;">v34 · informe completo</span></h1>
+    <h1><span class="dot"></span> Cheesequeria — Stock Final <span class="store-badge" id="storeBadge"></span> <span style="font-size:11px;font-weight:700;opacity:.85;">v37 · informe completo</span></h1>
   </div>
   <div class="meta-grid">
     <div class="meta-field" id="localField"><label>Local</label>
@@ -202,12 +202,10 @@
   <section id="panel-stock" class="panel active">
     <div id="stockLoadedBanner" class="unmatched" style="display:none;border-color:var(--ok);color:var(--ok);background:#EEF6EF;margin-bottom:12px;"></div>
     <div class="card">
-      <button class="bigbtn" style="background:#00A082;color:#fff;" onclick="abrirGlovo()">🛵 Glovo e incidencias del turno</button>
-      <p class="hint" style="margin-top:6px;">Cargá lo facturado por Glovo (a mano o con foto) y cualquier incidencia del turno. Le llega a Ricardo y a Maxi.</p>
-      <button class="bigbtn" style="margin-top:12px;background:#2B241D;color:#fff;" onclick="INF.abrir()">📄 Informe del día · enviar por mail</button>
+      <button class="bigbtn" style="background:#2B241D;color:#fff;" onclick="INF.abrir()">📄 Informe del día · enviar por mail</button>
       <div id="frqBox"><button class="bigbtn" style="margin-top:8px;background:#1F5FA8;color:#fff;" onclick="FRQ.enviar()">📤 Enviar stock a la franquicia</button>
       <p class="hint" style="margin-top:6px;">Manda tu stock cargado al sistema de la franquicia (listas). Lo de merma, Super Popi y Glovo no se manda.</p></div>
-      <p class="hint" style="margin-top:6px;">Al terminar el turno, mandá primero la ficha de stock y después este informe. Sale por mail a Ricardo, Francisco y Noelia.</p>
+      <p class="hint" style="margin-top:6px;">Al terminar el turno: 1) mandá la ficha de stock; 2) abrí el Informe del día, cargá ahí el Glovo, las incidencias y las fotos que falten, y enviá. Sale por mail a la franquicia.</p>
     </div>
     <div class="card">
       <button class="bigbtn ghost" onclick="resetStock()">🗑️ Dejar la planilla en cero</button>
@@ -1185,7 +1183,7 @@ async function vaciarCola(avisar){
   colaGuardar(resto);
   if(avisar){
     if(!resto.length) toastNube('☁️ Enviado ✔', true);
-    else toastNube('No se pudo enviar a Ricardo (¿sin internet?). Queda guardado y se reintenta solo. Mandalo también por WhatsApp.', false);
+    else toastNube('No se pudo enviar (¿sin internet?). Queda guardado y se reintenta solo. Mandalo también por WhatsApp.', false);
   }
 }
 function subirNube(codigoStock, codigoReg){
@@ -1209,7 +1207,7 @@ function comprimirImagen(file, max, q){
     fr.readAsDataURL(file);
   });
 }
-function abrirGlovo(){
+function abrirGlovo(cb){
   if(!document.getElementById('metaLocal').value){ alert('Primero elegí tu local arriba.'); return; }
   const persona=(document.getElementById('metaPersona').value||'').trim();
   if(!persona){ alert('Primero escribí tu nombre arriba (casilla "Nombre").'); return; }
@@ -1237,7 +1235,7 @@ function abrirGlovo(){
     const cola=colaLeer();
     if(img) cola.push({path:base+'.jpg', b64:img.split(',')[1]});
     cola.push({path:base+'.json', b64:btoa(unescape(encodeURIComponent(JSON.stringify(o))))});
-    colaGuardar(cola); ov.remove(); vaciarCola(true);
+    colaGuardar(cola); ov.remove(); Promise.resolve(vaciarCola(true)).then(()=>{ if(typeof cb==='function') cb(); });
   };
 }
 
@@ -1531,6 +1529,7 @@ function chipRep(r){ let s=''; if(r.rep&&r.rep.length) s+=' <span style="display
     const d0=document.getElementById('metaFecha').value||new Date().toISOString().slice(0,10);
     bx.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0">📄 Informe · '+esc(local)+'</h3><button id="iX" style="padding:10px 14px;border:0;border-radius:10px;background:#ddd;font-weight:700;">Cerrar</button></div>'
      +'<div style="display:flex;gap:8px;margin:10px 0;"><input type="date" id="iD" value="'+d0+'" style="flex:1;padding:10px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;"><select id="iT" style="flex:1;padding:10px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;"><option value="">Todo el día</option><option value="M">Turno mañana</option><option value="T">Turno tarde</option></select></div>'
+     +'<button id="iGl" style="width:100%;margin:0 0 10px;padding:14px;border:0;border-radius:12px;background:#00A082;color:#fff;font-size:16px;font-weight:800;">🛵 Cargar Glovo e incidencias del turno</button>'
      +'<div id="iC" class="hint">Cargando...</div>'
      +'<div style="display:flex;gap:8px;margin-top:10px;"><button id="iJpg" style="flex:1;padding:14px;border:0;border-radius:12px;background:#2B241D;color:#fff;font-size:16px;font-weight:800;">🖼️ Imagen (JPG)</button><button id="iPdf" style="flex:1;padding:14px;border:0;border-radius:12px;background:#2B241D;color:#fff;font-size:16px;font-weight:800;">📄 PDF</button></div>'
      +'<button id="iMail" style="width:100%;margin-top:8px;padding:16px;border:0;border-radius:12px;background:#C4661F;color:#fff;font-size:17px;font-weight:800;">✉️ Enviar informe por mail</button><div id="iMsg" style="margin-top:8px;font-weight:700;"></div>';
@@ -1544,10 +1543,10 @@ function chipRep(r){ let s=''; if(r.rep&&r.rep.length) s+=' <span style="display
       $('iC').querySelectorAll('input[data-mf]').forEach(i=>{ i.onchange=async e=>{ const f=e.target.files[0]; const d=datos[+i.dataset.mf]; if(!f||!d) return; try{ const du=await comprimirImagen(f,1000,0.65); d.fotoData=du; const cfg=nubeCfg(); if(cfg){ const p='merma/'+d.fecha.slice(0,7)+'/'+d.fecha+'__'+slug(d.local)+'__'+slug(d.turno)+'__'+slug(d.nombre)+'__'+Date.now()+'.jpg'; const cola=colaLeer(); cola.push({path:p,b64:du.split(',')[1]}); colaGuardar(cola); vaciarCola(false); } gen(); }catch(x){ alert('No se pudo leer la foto.'); } }; });
       $('iC').querySelectorAll('button[data-px]').forEach(b=>{ b.onclick=()=>{ if(!confirm('¿Sacar este Super Popi del informe? (no se borra de la nube, solo no sale en este mail)')) return; const ix=b.dataset.px.split(',').map(Number).sort((a,c)=>c-a); ix.forEach(i=>datos.splice(i,1)); gen(); }; });
       $('iC').querySelectorAll('button[data-mx]').forEach(b=>{ b.onclick=()=>{ if(!confirm('¿Sacar esta merma del informe? (no se borra de la nube, solo no sale en este mail)')) return; datos.splice(+b.dataset.mx,1); gen(); }; });
-      $('iC').querySelectorAll('button[data-gx]').forEach(b=>{ b.onclick=async()=>{ const x=glov[+b.dataset.gx]; if(!x||!confirm('¿Borrar este registro de Glovo definitivamente? (también desaparece del panel de Ricardo)')) return; b.disabled=true; try{ await borrarGlovo(x); glov.splice(+b.dataset.gx,1); gen(); }catch(e){ alert('No se pudo borrar ('+e.message+').'); b.disabled=false; } }; });
+      $('iC').querySelectorAll('button[data-gx]').forEach(b=>{ b.onclick=async()=>{ const x=glov[+b.dataset.gx]; if(!x||!confirm('¿Borrar este registro de Glovo definitivamente? (también desaparece del panel)')) return; b.disabled=true; try{ await borrarGlovo(x); glov.splice(+b.dataset.gx,1); gen(); }catch(e){ alert('No se pudo borrar ('+e.message+').'); b.disabled=false; } }; });
       $('iC').querySelectorAll('textarea[data-inc]').forEach(t=>{ t.oninput=()=>{ try{ localStorage.setItem('inc|'+t.dataset.inc,t.value); }catch(e){} }; }); };
     const carga=async()=>{ $('iC').textContent='Cargando...'; $('iMsg').textContent=''; try{ await cargarDatos(local,$('iD').value); gen(); }catch(e){ $('iC').textContent='No se pudo cargar ('+e.message+'). Revisá internet y probá de nuevo.'; } };
-    $('iD').onchange=carga; $('iT').onchange=gen; $('iX').onclick=()=>ov.remove();
+    $('iGl').onclick=()=>abrirGlovo(()=>carga()); $('iD').onchange=carga; $('iT').onchange=gen; $('iX').onclick=()=>ov.remove();
     $('iJpg').onclick=()=>exportar('jpg',local,$('iD').value,$('iT').value,$('iMsg'));
     $('iPdf').onclick=()=>exportar('pdf',local,$('iD').value,$('iT').value,$('iMsg'));
     $('iMail').onclick=()=>enviarMail(local,$('iD').value,$('iT').value,$('iMsg'));
@@ -2164,7 +2163,7 @@ function entregarFicha(cv, fname){
         }
       }catch(e){}
       try{ if(navigator.share && code){ await navigator.share({text: code}); return; } }catch(e3){ if(e3 && e3.name==='AbortError') return; }
-      alert('Este visor no deja compartir la imagen directo. Hacé esto: 1) tocá "Mandar el código por WhatsApp" (es lo que necesita Ricardo); 2) mantené apretada la imagen y elegí "Guardar en Fotos" o "Copiar", y adjuntala en el mismo chat.');
+      alert('Este visor no deja compartir la imagen directo. Hacé esto: 1) tocá "Mandar el código por WhatsApp" (es lo que necesita Maxi); 2) mantené apretada la imagen y elegí "Guardar en Fotos" o "Copiar", y adjuntala en el mismo chat.');
     };
     ov.querySelector('#fcWa').onclick = function(){
       const code = window.__ultimoCodigo || '';
@@ -2852,7 +2851,7 @@ function mermaImagen(compartir){
   },'image/png');
 }
 
-// Código REG1 con lo anotado hoy por esta persona (para el panel de Ricardo)
+// Código REG1 con lo anotado hoy por esta persona (para el panel)
 function regCodigo(){
   const f = document.getElementById('metaFecha').value;
   const nom = (document.getElementById('metaPersona').value||'').trim();
