@@ -318,7 +318,7 @@ function render(){ try{ marcarRep(); }catch(e){} try{ estad(); }catch(e){ consol
   $('porProd').innerHTML=pk.length?tabla(pk.map(k=>{const a=k.split('|');return '<tr><td><span class="'+(a[0]==='merma'?'m':(a[0]==='compra'?'ok':'p'))+'">'+TL(a[0])+'</span> '+esc(a[1])+' <span class="hint">('+esc(a[2])+')</span></td><td class="q">'+pp[k]+'</td></tr>';}),['Producto','Cant.']):'<p class="hint">Nada para mostrar.</p>';
   // detalle
   const det=f.slice().sort((a,b)=>a.fecha<b.fecha?-1:a.fecha>b.fecha?1:(a.local<b.local?-1:1));
-  $('detalle').innerHTML=det.length?tabla(det.map(r=>'<tr><td>'+fb(r.fecha).slice(0,5)+'</td><td>'+esc(r.local)+'</td><td>'+esc(r.nombre)+'<div>'+chipT(r.turno)+'</div></td><td><span class="'+(r.tipo==='merma'?'m':(r.tipo==='compra'?'ok':'p'))+'">'+TL(r.tipo)+'</span> '+esc(r.prod)+(r.tipo==='popi'?(r.c?' <span class="ok">· compró algo</span>':' <span class="hint">· no compró</span>'):'')+(r.n?'<div class="hint">Motivo: '+esc(r.n)+'</div>':'')+chipRep(r)+'</td><td class="q">'+r.qty+'</td></tr>'),['Fecha','Sucursal','Empleado','Producto','Cant.']):'<p class="hint">Nada para mostrar.</p>';
+  $('detalle').innerHTML=det.length?tabla(det.map(r=>'<tr><td>'+fb(r.fecha).slice(0,5)+'</td><td>'+esc(r.local)+'</td><td>'+esc(r.nombre)+'<div>'+chipT(r.turno)+'</div></td><td><span class="'+(r.tipo==='merma'?'m':(r.tipo==='compra'?'ok':'p'))+'">'+TL(r.tipo)+'</span> '+esc(r.prod)+(r.tipo==='popi'?(r.c?' <span class="ok">· compró algo</span>':' <span class="hint">· no compró</span>'):'')+(r.n?'<div class="hint">Motivo: '+esc(r.n)+'</div>':'')+chipRep(r)+((r.foto||r.fotoData)?'<div><button type="button" class="verFoto" data-p="'+esc(r.foto||'')+'" data-i="'+datos.indexOf(r)+'" style="margin-top:6px;padding:7px 12px;border:1.5px solid #C4661F;border-radius:10px;background:#fff;color:#C4661F;font-weight:800;font-size:14px;">📷 Ver foto / ticket</button></div>':'')+'</td><td class="q">'+r.qty+'</td></tr>'),['Fecha','Sucursal','Empleado','Producto','Cant.']):'<p class="hint">Nada para mostrar.</p>';
 }
 ['modo','dia','mes','suc','tipo'].forEach(i=>$(i).addEventListener('change',render));
 function texto(){ return filtrado().sort((a,b)=>a.fecha<b.fecha?-1:1).map(r=>fb(r.fecha)+' · '+r.local+' · '+r.nombre+' ('+r.turno+') · '+TL(r.tipo,1)+': '+r.qty+' '+r.prod+' ('+(SEC[r.sec]||r.sec)+')').join('\n'); }
@@ -561,4 +561,20 @@ setInterval(()=>{ if(!document.hidden) nube(); }, 60000);
     try{ await ghPutClave(await sha(a)); alert('Clave cambiada'); }catch(e){ alert('No se pudo ('+e.message+')'); }
   };
 })();
+
+// ---- Ver foto / ticket de cada merma (desde el Detalle) ----
+document.addEventListener('click',async e=>{
+  const bt=e.target.closest&&e.target.closest('.verFoto'); if(!bt) return;
+  const old=document.getElementById('fotoOv'); if(old) old.remove();
+  const ov=document.createElement('div'); ov.id='fotoOv'; ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:99999;display:flex;align-items:center;justify-content:center;padding:12px;';
+  ov.innerHTML='<div style="background:#fff;border-radius:14px;max-width:700px;width:100%;max-height:94vh;overflow:auto;padding:12px;text-align:center"><div id="fotoCont" class="hint">Cargando foto...</div><button type="button" id="fotoX" style="margin-top:10px;padding:12px 22px;border:0;border-radius:10px;background:#ddd;font-weight:800;font-size:16px;">Cerrar</button></div>';
+  document.body.appendChild(ov);
+  const cerrar=()=>ov.remove(); ov.querySelector('#fotoX').onclick=cerrar; ov.addEventListener('click',ev=>{ if(ev.target===ov) cerrar(); });
+  const cont=ov.querySelector('#fotoCont');
+  try{
+    const r=datos[+bt.dataset.i]||{}; let u='';
+    if(r.fotoData) u=r.fotoData; else u=await ghBlob(bt.dataset.p);
+    cont.className=''; cont.innerHTML='<div style="font-weight:800;margin-bottom:6px">'+esc((r.prod||'')+' · '+(r.local||'')+' · '+(r.fecha?fb(r.fecha):''))+'</div><img src="'+u+'" style="max-width:100%;border-radius:8px;">';
+  }catch(err){ cont.textContent='No se pudo cargar la foto ('+err.message+').'; }
+});
 </script></body></html>
