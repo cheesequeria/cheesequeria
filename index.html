@@ -173,7 +173,7 @@
 <header class="top">
   <div class="header-top-row">
     <img class="app-logo" id="appLogo" alt="Cheesequeria">
-    <h1><span class="dot"></span> Cheesequeria — Stock Final <span class="store-badge" id="storeBadge"></span> <span style="font-size:11px;font-weight:700;opacity:.85;">v37 · informe completo</span></h1>
+    <h1><span class="dot"></span> Cheesequeria — Stock Final <span class="store-badge" id="storeBadge"></span> <span style="font-size:11px;font-weight:700;opacity:.85;">v38 · informe completo</span></h1>
   </div>
   <div class="meta-grid">
     <div class="meta-field" id="localField"><label>Local</label>
@@ -1376,6 +1376,7 @@ function chipRep(r){ let s=''; if(r.rep&&r.rep.length) s+=' <span style="display
       h+='<div style="margin:4px 0;padding:6px;background:#F3FBF9;border-radius:8px;">'+'<button data-gx="'+glov.indexOf(x)+'" style="float:right;border:0;background:#eee;border-radius:8px;padding:4px 10px;font-size:16px;font-weight:800;color:#B23A2E;">✕</button>'+'<b>'+esc(x.turno)+'</b> · enviado por <b>'+esc(x.nombre||'?')+'</b>'+(l1?'<div>'+esc(l1)+'</div>':'')+(x.detalle?'<div class="hint">'+esc(x.detalle)+'</div>':'')+(x.img?'<img data-p="'+esc(x.img)+'" style="display:none;max-width:100%;border-radius:8px;margin-top:6px;">':'')+'</div>';
       t+='• '+x.turno+' ('+(x.nombre||'?')+'): '+(l1||'—')+(x.detalle?' — '+x.detalle:'')+(x.img?' [foto adjunta en el panel]':'')+'\n'; });
     // Reposición (aprende del historial)
+    const t0=t.length;
     if(!tsel||tsel==='T'){
       h+='<h3 style="margin:10px 0 4px">📦 Por favor enviar para mañana</h3>'; t+='\n📦 POR FAVOR ENVIAR PARA MAÑANA\n';
       if(sM&&sT){
@@ -1405,6 +1406,7 @@ function chipRep(r){ let s=''; if(r.rep&&r.rep.length) s+=' <span style="display
         else{ h+='<table>'+baj.map(r=>{ const a=r.k.split('|'); const hx=r.hm!==null?' · promedio '+r.n+' días: '+Math.round(r.hm*100)+'% de la mañana':''; t+='• '+a[1]+' ('+(SEC[a[0]]||a[0])+'): bajar -'+r.p+'% — mucho stock y casi no se movió (mañana '+r.M+' → noche '+r.e+(r.hm!==null?'; promedio '+r.n+' días '+Math.round(r.hm*100)+'%':'')+')\n'; return '<tr style="background:#EAF2FB"><td>'+esc(a[1])+' <span class="hint">'+esc(SEC[a[0]]||a[0])+'</span></td><td class="q" style="color:#1F5FA8;font-weight:800;white-space:nowrap">-<input type="number" min="0" max="100" data-ov="'+esc(ok0+'B|'+r.k)+'" value="'+r.p+'" style="width:54px;padding:4px;border:1.5px solid #E5DCCB;border-radius:8px;font-size:15px;font-weight:800;color:#1F5FA8;">%<button data-ovx="'+esc(ok0+'B|'+r.k)+'" style="border:0;background:#eee;border-radius:8px;padding:4px 9px;margin-left:4px;font-weight:800;color:#B23A2E;">✕</button></td><td><span class="hint">mucho stock, casi no se movió · mañana '+r.M+' → noche '+r.e+esc(hx)+'</span></td></tr>'; }).join('')+'</table>'; }
       } else { const f=(!sM?'mañana':'noche'); h+='<p class="hint">Falta el informe de '+f+' de este local para estimar.</p>'; t+='• Falta el informe de '+f+' para estimar\n'; }
     }
+    t=t.slice(0,t0); // la reposición (+%/−%) solo se ve en pantalla, no va en el mail
     // Incidencias (texto libre)
     const ik=dia+'|'+l; let iv=''; try{ iv=localStorage.getItem('inc|'+ik)||''; }catch(e){}
     const incApp=gl.filter(x=>x.incidencias).sort((a,b)=>a.ts-b.ts);
