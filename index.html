@@ -173,7 +173,7 @@
 <header class="top">
   <div class="header-top-row">
     <img class="app-logo" id="appLogo" alt="Cheesequeria">
-    <h1><span class="dot"></span> Cheesequeria — Stock Final <span class="store-badge" id="storeBadge"></span> <span style="font-size:11px;font-weight:700;opacity:.85;">v43 · informe completo</span></h1>
+    <h1><span class="dot"></span> Cheesequeria — Stock Final <span class="store-badge" id="storeBadge"></span> <span style="font-size:11px;font-weight:700;opacity:.85;">v44 · informe completo</span></h1>
   </div>
   <div class="meta-grid">
     <div class="meta-field" id="localField"><label>Local</label>
@@ -1471,6 +1471,10 @@ function chipRep(r){ let s=''; if(r.rep&&r.rep.length) s+=' <span style="display
   async function borrarGlovo(x){ const cfg=nubeCfg(); if(x.img&&shaImg[x.img]) await delGh(cfg,x.img,shaImg[x.img]); await delGh(cfg,x._p,x._sha); }
   const b64Blob=b=>new Promise((ok,ko)=>{ const f=new FileReader(); f.onerror=ko; f.onload=()=>ok(String(f.result).split(',')[1]); f.readAsDataURL(b); });
   async function enviarMail(local,dia,tsel,msg){
+    try{ await enviarMail0(local,dia,tsel,msg); }catch(e){ msg.textContent='Error al preparar el informe: '+(e&&e.message||e)+'. Sacale captura a esto.'; }
+  }
+  async function enviarMail0(local,dia,tsel,msg){
+    msg.textContent='Preparando informe...';
     const c=window.CFG||{}; const tt=tsel==='M'?' · Turno mañana':(tsel==='T'?' · Turno tarde':'');
     const asunto='Informe '+local+' '+fb(dia)+tt;
     const limpiaMail=x=>x.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\uFE0F\u200D]/gu,'').split('\n').map(l=>{ l=l.replace(/^\s+/,''); const m=/^([A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ ]{3,}?)(\s*\(.*\))?\s*$/.exec(l); return m?'── '+m[1].trim()+(m[2]||'')+' ──────────':l; }).join('\n');
@@ -1501,8 +1505,8 @@ function chipRep(r){ let s=''; if(r.rep&&r.rep.length) s+=' <span style="display
         for(const x of glov.filter(g=>g.local===local&&g.fecha===dia&&g.img&&(!tsel||(tsel==='M'?/ma[ñn]ana/i:/tarde|noche/i).test(g.turno||'')))){ try{ const r=await fetch(apiB(cfg)+x.img,{headers:hdr(cfg,true)}); adj.push({nombre:'glovo-'+local+'-'+(x.turno||'')+'.jpg',tipo:'image/jpeg',b64:await b64Blob(await r.blob())}); }catch(e){} }
         const fo=datos.filter(d=>d.local===local&&d.fecha===dia&&(d.tipo==='merma'||d.tipo==='popi')&&(d.foto||d.fotoData)&&(!tsel||(tsel==='M'?/ma[ñn]ana/i:/tarde|noche/i).test(d.turno||''))); const vf=new Set();
         for(const d of fo){ if(d.fotoData){ adj.push({nombre:(d.tipo==='popi'?'popi-':'merma-')+local+'-'+d.prod+'.jpg',tipo:'image/jpeg',b64:d.fotoData.split(',')[1]}); continue; } if(vf.has(d.foto)) continue; vf.add(d.foto); try{ const r=await fetch(apiB(cfg)+d.foto,{headers:hdr(cfg,true)}); adj.push({nombre:'merma-'+local+'-'+d.prod+'.jpg',tipo:'image/jpeg',b64:await b64Blob(await r.blob())}); }catch(e){} }
-        const r=await fetch(c.mail,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:c.mailKey||'',asunto,texto,adj},(!tsel&&/^── STOCK QUE QUEDÓ \(Tarde/m.test(completo))?{textoYo:completo,asuntoYo:asunto+' · con stock',html:htmlMail}:{}))});
-        const j=await r.json(); msg.textContent=j.ok?'✔ Informe enviado por mail ('+local+')':'No se pudo enviar: '+(j.error||'error');
+        const ac=new AbortController(); const to=setTimeout(()=>ac.abort(),60000); const r=await fetch(c.mail,{method:'POST',signal:ac.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:c.mailKey||'',asunto,texto,adj},(!tsel&&/^── STOCK QUE QUEDÓ \(Tarde/m.test(completo))?{textoYo:completo,asuntoYo:asunto+' · con stock',html:htmlMail}:{}))});
+        clearTimeout(to); const j=await r.json(); msg.textContent=j.ok?'✔ Informe enviado por mail ('+local+')':'No se pudo enviar: '+(j.error||'error');
       }catch(e){ msg.textContent='No pude confirmar el envío ('+(e&&e.message||'sin conexión')+'). Revisá que haya internet y probá de nuevo.'; }
     } else {
       msg.innerHTML='<a target="_blank" rel="noopener" href="https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(MAIL_TO.join(','))+'&su='+encodeURIComponent(asunto)+'&body='+encodeURIComponent(texto)+'" style="display:inline-block;padding:12px 16px;background:#C4661F;color:#fff;border-radius:10px;text-decoration:none;font-weight:800;">✉️ Abrir Gmail con el informe</a>';
